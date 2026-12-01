@@ -1,0 +1,12 @@
+const ENDPOINTS = {
+  PRODUCTS_LIST: '/api/productsList',
+  BRANDS_LIST: '/api/brandsList',
+  SEARCH_PRODUCT: '/api/searchProduct',
+  VERIFY_LOGIN: '/api/verifyLogin',
+  CREATE_ACCOUNT: '/api/createAccount',
+  DELETE_ACCOUNT: '/api/deleteAccount',
+  UPDATE_ACCOUNT: '/api/updateAccount',
+  GET_USER_DETAIL: '/api/getUserDetailByEmail',
+};
+
+module.exports = { ENDPOINTS };
