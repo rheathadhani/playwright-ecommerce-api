@@ -4,8 +4,6 @@ API automation framework for the [AutomationExercise](https://automationexercise
 
 It covers the product, brand, search, authentication and account APIs documented at [automationexercise.com/api_list](https://automationexercise.com/api_list), using a modular service-class architecture with fixtures, shared validators and automatic test-data cleanup.
 
-> This is an API-only project. There is no UI automation.
-
 ---
 
 ## Table of Contents
@@ -80,9 +78,14 @@ Tests are tagged `@smoke` (critical paths) and `@regression` (full coverage) so 
 
 ## Key Finding: HTTP Status vs. Response Body
 
-While probing the live API, I found that it **returns HTTP `200` for every outcome**, including errors. The real result is reported in the JSON body as `responseCode`. This differs from the documentation, which lists 400, 404 and 201 as HTTP status codes.
+The official API list gives a **"Response Code"** for each endpoint (for example 400, 404 or 201) but does not say whether it is the HTTP status or a value in the response. Running the live API showed that:
 
-| Scenario | Documented | Observed HTTP status | Observed body |
+- The **HTTP status is always `200`**, including for errors and for account creation.
+- The documented "Response Code" is returned **inside the JSON body** as `responseCode`.
+
+So asserting on the HTTP status line alone would let failures pass.
+
+| Scenario | Documented "Response Code" | Observed HTTP status | Observed body |
 |---|---|---|---|
 | Search without `search_product` (API 6) | 400 | 200 | `responseCode: 400` |
 | Verify login with invalid user (API 10) | 404 | 200 | `responseCode: 404`, "User not found!" |
@@ -95,8 +98,6 @@ Also, the `Content-Type` header is `text/html` even though the body is JSON, so 
 
 1. The **HTTP status** confirms the request was handled normally.
 2. The **`responseCode` and `message` in the body** confirm the actual business outcome.
-
-Each affected test has a comment recording the discrepancy.
 
 ---
 
@@ -123,9 +124,6 @@ The `.env` file only needs:
 ```
 BASE_URL=https://automationexercise.com
 ```
-
-No browser download is required, because API tests use Playwright's `APIRequestContext` and never open a browser.
-
 ---
 
 ## Running the Tests
@@ -162,7 +160,3 @@ After a run, Playwright writes:
 - **HTML report:** `playwright-report/`, opened with `npm run report`
 - **JSON report:** `test-results/results.json`
 - **Failure artifacts:** traces and screenshots in `test-results/` (retained on failure)
-
-<!-- Add a screenshot of your HTML report here after your first successful run:
-![Sample HTML report](docs/sample-report.png)
--->
